@@ -14,7 +14,7 @@ import torch.optim as optim
 from scipy.sparse.linalg import LinearOperator, cg, lsqr
 from torch.cuda.amp import GradScaler, autocast
 
-from reconstruction import normalize_volume
+from reconstruction import A2A_SAMPLE_SIZE, normalize_volume
 
 
 MAX_EPOCHS = 50
@@ -35,7 +35,6 @@ RANDOM_SEED = 2026
 A2A_EPOCHS = 3000
 A2A_LEARNING_RATE = 1e-3
 A2A_CHANNELS = 48
-A2A_SAMPLE_SIZE = 400
 A2A_SCHEDULER_STEP_SIZE = 1000
 
 DIP_ITERATIONS = 2500
@@ -173,7 +172,7 @@ def random_paired_crops(
     patch_size: tuple[int, int, int] = PATCH_SIZE,
     batch_size: int = BATCH_SIZE,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Sample aligned patches and apply the original random x-axis flip."""
+    """Sample aligned patches and randomly flip each pair together along the last spatial axis."""
     _, _, depth, height, width = volume_a.shape
     patch_depth, patch_height, patch_width = patch_size
     crops_a: list[torch.Tensor] = []
